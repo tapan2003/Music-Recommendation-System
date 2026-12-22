@@ -46,3 +46,16 @@ You can install these libraries using the following command:
 ```bash
 pip install numpy pandas scikit-learn
 ```
+# Project upgrade (in progress)
+
+The original notebook remains available. `recommender.py` now builds a sparse, normalized TF-IDF and audio-feature index once, searches by title or artist, and recommends songs from one or multiple favorites. It scores a single user profile against the catalog rather than materializing an all-pairs similarity matrix. Track URIs distinguish track versions, and repeated title/artist pairs are filtered from recommendations.
+
+Run the local API:
+
+```bash
+pip install -r requirements.txt
+uvicorn api:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to test the search and recommendations endpoints. The API accepts selected track IDs and returns similarity scores. The existing Spotify metadata file contains no listening-history labels, so the current endpoint is content-based rather than collaborative. Collaborative artist recommendation, model comparison, and a frontend are upcoming separate milestones.
+
