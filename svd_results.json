@@ -1,0 +1,280 @@
+{
+  "seed": 42,
+  "trials": [
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.0,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.22727272727272727,
+        "ndcg@10": 0.13031383985305833,
+        "recall@20": 0.3151515151515151,
+        "ndcg@20": 0.15247594144611365,
+        "mrr": 0.11349390577552682
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.0,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.2193939393939394,
+        "ndcg@10": 0.12393212002004034,
+        "recall@20": 0.3018181818181818,
+        "ndcg@20": 0.14459456496729756,
+        "mrr": 0.10725417583022213
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.0,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.18848484848484848,
+        "ndcg@10": 0.10301061906806715,
+        "recall@20": 0.26545454545454544,
+        "ndcg@20": 0.12250467390592297,
+        "mrr": 0.08893232801730963
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.25,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.23212121212121212,
+        "ndcg@10": 0.13800449313458935,
+        "recall@20": 0.31636363636363635,
+        "ndcg@20": 0.1592764919057771,
+        "mrr": 0.12285001864588749
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.25,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.24848484848484848,
+        "ndcg@10": 0.14564703585526267,
+        "recall@20": 0.33090909090909093,
+        "ndcg@20": 0.16636622915021929,
+        "mrr": 0.1275016597639817
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.25,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.25393939393939396,
+        "ndcg@10": 0.15087574482180993,
+        "recall@20": 0.3515151515151515,
+        "ndcg@20": 0.17567719950815983,
+        "mrr": 0.1329259006234386
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.5,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.12242424242424242,
+        "ndcg@10": 0.07370275987923652,
+        "recall@20": 0.17393939393939395,
+        "ndcg@20": 0.08672548994022715,
+        "mrr": 0.06824056572742714
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.5,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.14666666666666667,
+        "ndcg@10": 0.09060596045288101,
+        "recall@20": 0.2084848484848485,
+        "ndcg@20": 0.10617977918851683,
+        "mrr": 0.08394251078649137
+      }
+    },
+    {
+      "interaction_features": "binary",
+      "popularity_penalty": 0.5,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.16484848484848486,
+        "ndcg@10": 0.09688337005034024,
+        "recall@20": 0.22606060606060607,
+        "ndcg@20": 0.11206017768254285,
+        "mrr": 0.08680110446132502
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.0,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.22121212121212122,
+        "ndcg@10": 0.12954635533596048,
+        "recall@20": 0.3103030303030303,
+        "ndcg@20": 0.15223289031400286,
+        "mrr": 0.1146486852971506
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.0,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.21818181818181817,
+        "ndcg@10": 0.12636732671501447,
+        "recall@20": 0.31212121212121213,
+        "ndcg@20": 0.15017800485712224,
+        "mrr": 0.11133994884977667
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.0,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.2012121212121212,
+        "ndcg@10": 0.11297312689843783,
+        "recall@20": 0.27575757575757576,
+        "ndcg@20": 0.13176441308007775,
+        "mrr": 0.09746877212822236
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.25,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.23333333333333334,
+        "ndcg@10": 0.1371624669411565,
+        "recall@20": 0.31333333333333335,
+        "ndcg@20": 0.15742004998245937,
+        "mrr": 0.12081823912191085
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.25,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.25636363636363635,
+        "ndcg@10": 0.14920515173074084,
+        "recall@20": 0.336969696969697,
+        "ndcg@20": 0.1695525510711399,
+        "mrr": 0.12937316870374205
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.25,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.26666666666666666,
+        "ndcg@10": 0.15288614716937315,
+        "recall@20": 0.3406060606060606,
+        "ndcg@20": 0.1716939137527454,
+        "mrr": 0.13027205649899617
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.5,
+      "dimension": 32,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.12545454545454546,
+        "ndcg@10": 0.07328647148673784,
+        "recall@20": 0.1715151515151515,
+        "ndcg@20": 0.08492282765262338,
+        "mrr": 0.0673055214651973
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.5,
+      "dimension": 64,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.14242424242424243,
+        "ndcg@10": 0.08344766240540066,
+        "recall@20": 0.20484848484848484,
+        "ndcg@20": 0.09919217774317661,
+        "mrr": 0.07641651474016249
+      }
+    },
+    {
+      "interaction_features": "log_play_count",
+      "popularity_penalty": 0.5,
+      "dimension": 128,
+      "validation": {
+        "evaluated_users": 1650,
+        "cold_targets_excluded": 233,
+        "recall@10": 0.1484848484848485,
+        "ndcg@10": 0.08726139119794593,
+        "recall@20": 0.21454545454545454,
+        "ndcg@20": 0.10398263866819098,
+        "mrr": 0.08012231212564927
+      }
+    }
+  ],
+  "selected": {
+    "interaction_features": "binary",
+    "popularity_penalty": 0.25,
+    "dimension": 128,
+    "validation": {
+      "evaluated_users": 1650,
+      "cold_targets_excluded": 233,
+      "recall@10": 0.25393939393939396,
+      "ndcg@10": 0.15087574482180993,
+      "recall@20": 0.3515151515151515,
+      "ndcg@20": 0.17567719950815983,
+      "mrr": 0.1329259006234386
+    }
+  },
+  "test": {
+    "evaluated_users": 1669,
+    "cold_targets_excluded": 214,
+    "recall@10": 0.25224685440383465,
+    "ndcg@10": 0.15449978495907565,
+    "recall@20": 0.3373277411623727,
+    "ndcg@20": 0.17594542349962175,
+    "mrr": 0.13775412846281482
+  }
+}

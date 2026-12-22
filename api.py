@@ -21,15 +21,27 @@ user_indices = {user: i for i, user in enumerate(catalog["user_ids"])} if catalo
 artist_model = catalog["model"] if catalog is not None else None
 knn = None
 knn_interactions = None
+svd = None
+best_validation = -1.0
+baseline_metrics = json.loads((artifact_path / "metrics.json").read_text(encoding="utf-8")) if catalog is not None else None
+if baseline_metrics is not None:
+    best_validation = baseline_metrics["models"][artist_model]["validation"]["ndcg@20"]
 if catalog is not None and (artifact_path / "knn" / "model.npz").exists():
     candidate = dict(np.load(artifact_path / "knn" / "model.npz"))
     candidate_metrics = json.loads((artifact_path / "knn" / "metrics.json").read_text(encoding="utf-8"))
-    baseline_metrics = json.loads((artifact_path / "metrics.json").read_text(encoding="utf-8"))
     same_catalog = np.array_equal(candidate["user_ids"], catalog["user_ids"]) and np.array_equal(candidate["artist_ids"], [artist["id"] for artist in catalog["artists"]])
-    if same_catalog and candidate_metrics["seed"] == baseline_metrics["seed"] and candidate_metrics["selected"]["validation"]["ndcg@20"] > baseline_metrics["models"][artist_model]["validation"]["ndcg@20"]:
+    if same_catalog and candidate_metrics["seed"] == baseline_metrics["seed"] and candidate_metrics["selected"]["validation"]["ndcg@20"] > best_validation:
         knn = candidate
         knn_interactions = csr_matrix((knn["data"], knn["indices"], knn["indptr"]), shape=tuple(knn["shape"]))
         artist_model = "weighted_user_knn"
+        best_validation = candidate_metrics["selected"]["validation"]["ndcg@20"]
+if catalog is not None and (artifact_path / "svd" / "model.npz").exists():
+    candidate = dict(np.load(artifact_path / "svd" / "model.npz"))
+    candidate_metrics = json.loads((artifact_path / "svd" / "metrics.json").read_text(encoding="utf-8"))
+    same_catalog = np.array_equal(candidate["user_ids"], catalog["user_ids"]) and np.array_equal(candidate["artist_ids"], [artist["id"] for artist in catalog["artists"]])
+    if same_catalog and candidate_metrics["seed"] == baseline_metrics["seed"] and candidate_metrics["selected"]["validation"]["ndcg@20"] > best_validation:
+        svd = candidate
+        artist_model = "truncated_svd"
 
 
 class Favorites(BaseModel):
@@ -74,6 +86,8 @@ def recommend_artists(user_id: int, limit: int = Query(default=10, ge=1, le=50))
     index = user_indices.get(user_id)
     if index is None:
         scores = embeddings["popularity"].copy()
+    elif svd is not None:
+        scores = svd["users"][index] @ svd["items"].T
     elif knn is not None:
         scores = np.asarray(knn_interactions[knn["neighbors"][index]].T @ knn["weights"][index]).ravel()
         scores *= knn["penalty"]
