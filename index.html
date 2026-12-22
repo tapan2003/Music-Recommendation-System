@@ -5,84 +5,144 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music Discovery</title>
   <style>
-    :root { font: 16px/1.55 system-ui, sans-serif; color: #e8ecf3; background: #11151f; }
-    body { max-width: 900px; margin: auto; padding: 32px 20px; }
-    h1 { font-size: 2.1rem; margin-bottom: 0; }
-    h2 { margin-top: 0; font-size: 1.25rem; }
-    p { color: #a9b3c6; }
-    section { margin: 28px 0; padding: 24px; border: 1px solid #30394c; border-radius: 12px; background: #1a2130; }
-    input, select, button { font: inherit; padding: 10px 12px; border-radius: 6px; border: 1px solid #46526a; }
-    input, select { background: #101624; color: #e8ecf3; }
-    input { flex: 1; min-width: 170px; }
-    button { background: #79d8a0; color: #102219; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #273447; color: #e8ecf3; }
+    :root { font: 15px/1.55 system-ui, sans-serif; color: #f0f2ee; background: #111310; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { max-width: 1100px; margin: auto; padding: 42px 24px; }
+    header { padding: 0 0 24px; border-bottom: 1px solid #33382f; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.055em; margin: 0; line-height: 1.15; }
+    h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+    h3 { font-size: .95rem; font-weight: 600; color: #c3cabf; margin: 24px 0 10px; }
+    p { color: #a2aa9d; margin: 8px 0 18px; }
+    nav { display: flex; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+    nav button { background: transparent; color: #c6ccc1; border: 1px solid #33382f; font-weight: 500; }
+    nav button[aria-selected="true"] { background: #c5f57c; color: #17200d; border-color: #c5f57c; }
+    section { padding: 28px; border: 1px solid #33382f; border-radius: 16px; background: #1a1e18; }
+    section[hidden] { display: none; }
+    input, select, button { font: inherit; padding: 11px 14px; border-radius: 9px; border: 1px solid #41473d; }
+    input, select { background: #10130f; color: #f0f2ee; }
+    input { flex: 1 1 200px; min-width: 0; }
+    button { background: #c5f57c; color: #17200d; font-weight: 650; cursor: pointer; }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #c5f57c; outline-offset: 3px; }
+    button.secondary { background: #30382b; color: #f0f2ee; border-color: #41473d; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #30394c; gap: 12px; }
-    .item small { display: block; color: #a9b3c6; }
-    .chip { margin: 4px 6px 4px 0; padding: 6px; }
-    .status { color: #efba7a; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #33382f; gap: 12px; }
+    .item small { display: block; color: #a2aa9d; margin-top: 3px; }
+    .search-results { max-height: 260px; overflow-y: auto; margin: 8px 0; padding-right: 6px; }
+    .chip { margin: 4px 6px 4px 0; padding: 6px 10px; font-size: .9rem; border-radius: 20px; }
+    .favorites { min-height: 42px; margin-bottom: 16px; }
+    .status { color: #b9dba1; margin: 16px 0 8px; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 10px; }
+    .results .item { background: #222820; border: 1px solid #343d30; border-radius: 10px; padding: 15px; min-height: 66px; align-items: flex-start; }
+    .results .item::before { content: '♪'; display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 7px; background: #35432c; color: #c5f57c; font-weight: 700; }
+    .results .item span { flex: 1; }
+    details { margin: 14px 0; color: #a2aa9d; }
+    summary { cursor: pointer; }
+    @media (max-width: 560px) { body { padding: 25px 14px; } section { padding: 18px; } nav { gap: 6px; } nav button { padding: 9px; } }
   </style>
 </head>
 <body>
-  <h1>Music Discovery</h1>
-  <p>Find similar tracks or explore personalized artist recommendations.</p>
-  <section>
+  <header><h1>Music Discovery</h1>
+    <p>Find your next favorite song or artist.</p></header>
+  <nav aria-label="Discovery modes" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="artist-panel" data-panel="artist-panel">Artists</button>
+    <button role="tab" aria-selected="false" aria-controls="song-panel" data-panel="song-panel">Songs</button>
+    <button role="tab" aria-selected="false" aria-controls="listener-panel" data-panel="listener-panel">Benchmark listeners</button>
+  </nav>
+  <section id="song-panel" role="tabpanel" hidden>
     <h2>Discover songs</h2>
     <p>Choose favorite tracks from the Spotify catalog, then find similar music.</p>
     <form id="search-form" class="row"><input id="query" placeholder="Search a song or artist" required><button>Search</button></form>
-    <div id="search-results"></div>
-    <div id="favorites"></div>
+    <div id="search-results" class="search-results"></div>
+    <h3>Your favorite songs</h3><div id="favorites" class="favorites"></div>
     <button id="recommend" type="button">Get recommendations</button>
     <p id="song-status" class="status" role="status"></p>
-    <div id="song-results"></div>
+    <div id="song-results" class="results"></div>
   </section>
-  <section>
+  <section id="artist-panel" role="tabpanel">
     <h2>Discover artists</h2>
-    <p>Choose an anonymized listener from the Last.fm benchmark. Recommendations are based on the trained model and exclude known artists.</p>
+    <p>Choose artists you enjoy to create a personal recommendation profile from the trained Last.fm model.</p>
+    <form id="artist-search-form" class="row"><input id="artist-query" placeholder="Search an artist" required><button>Search artists</button></form>
+    <div id="artist-search-results" class="search-results"></div>
+    <h3>Your favorite artists</h3><div id="artist-favorites" class="favorites"></div>
+    <button id="favorite-recommend" type="button">Recommend artists like my favorites</button>
+    <p id="favorite-status" class="status" role="status"></p>
+    <div id="favorite-results" class="results"></div>
+  </section>
+  <section id="listener-panel" role="tabpanel" hidden>
+    <h2>Explore a benchmark listener</h2>
+    <p>Choose an anonymized listener from the Last.fm benchmark, or see popular artists.</p>
     <div class="row"><select id="listener"><option value="0">New listener (popular artists)</option></select><button id="artist-recommend">Recommend artists</button></div>
     <p id="artist-status" class="status" role="status"></p>
     <details id="known-artists"><summary>Known artists</summary><p id="history"></p></details>
-    <div id="artist-results"></div>
+    <div id="artist-results" class="results"></div>
   </section>
   <script>
     const favorites = new Map();
+    const artistFavorites = new Map();
     const byId = id => document.getElementById(id);
+    for (const tab of document.querySelectorAll('[data-panel]')) {
+      tab.onclick = () => {
+        for (const other of document.querySelectorAll('[data-panel]')) {
+          const selected = other === tab;
+          other.setAttribute('aria-selected', String(selected));
+          byId(other.dataset.panel).hidden = !selected;
+        }
+      };
+    }
     async function request(path, options) {
       const response = await fetch(path, options);
       const data = await response.json();
       if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Invalid request');
       return data;
     }
-    function render(container, tracks, selectable = false) {
+    function render(container, tracks, onSelect = null) {
       container.replaceChildren();
       for (const track of tracks) {
         const row = document.createElement('div'); row.className = 'item';
         const label = document.createElement('span'); label.textContent = track.title || track.name;
         if (track.artist) { const artist = document.createElement('small'); artist.textContent = track.artist; label.append(artist); }
         row.append(label);
-        if (selectable) {
+        if (onSelect) {
           const button = document.createElement('button'); button.className = 'secondary'; button.textContent = 'Add';
-          button.onclick = () => { if (favorites.size >= 20 && !favorites.has(track.id)) return; favorites.set(track.id, track); renderFavorites(); }; row.append(button);
+          button.onclick = () => onSelect(track); row.append(button);
         }
         container.append(row);
       }
     }
-    function renderFavorites() {
-      const container = byId('favorites'); container.replaceChildren();
-      for (const [id, track] of favorites) {
-        const chip = document.createElement('button'); chip.className = 'chip secondary'; chip.textContent = track.title + ' ×';
-        chip.onclick = () => { favorites.delete(id); renderFavorites(); }; container.append(chip);
+    function renderFavorites(containerId, selected) {
+      const container = byId(containerId); container.replaceChildren();
+      for (const [id, track] of selected) {
+        const chip = document.createElement('button'); chip.className = 'chip secondary'; chip.textContent = (track.title || track.name) + ' ×';
+        chip.onclick = () => { selected.delete(id); renderFavorites(containerId, selected); }; container.append(chip);
       }
+    }
+    function addFavorite(selected, containerId, track) {
+      if (selected.size >= 20 && !selected.has(track.id)) return;
+      selected.set(track.id, track); renderFavorites(containerId, selected);
     }
     byId('search-form').onsubmit = async event => {
       event.preventDefault(); byId('song-status').textContent = '';
-      try { render(byId('search-results'), await request('/tracks?q=' + encodeURIComponent(byId('query').value)), true); }
+      try { render(byId('search-results'), await request('/tracks?q=' + encodeURIComponent(byId('query').value)), track => addFavorite(favorites, 'favorites', track)); }
       catch (error) { byId('song-status').textContent = error.message; }
     };
     byId('recommend').onclick = async () => {
       if (!favorites.size) { byId('song-status').textContent = 'Select a favorite song first.'; return; }
       try { render(byId('song-results'), await request('/recommendations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({track_ids:[...favorites.keys()]})})); byId('song-status').textContent = 'Similar tracks'; }
       catch (error) { byId('song-status').textContent = error.message; }
+    };
+    byId('artist-search-form').onsubmit = async event => {
+      event.preventDefault(); byId('favorite-status').textContent = '';
+      try { render(byId('artist-search-results'), await request('/artists?q=' + encodeURIComponent(byId('artist-query').value)), artist => addFavorite(artistFavorites, 'artist-favorites', artist)); }
+      catch (error) { byId('favorite-status').textContent = error.message; }
+    };
+    byId('favorite-recommend').onclick = async () => {
+      if (!artistFavorites.size) { byId('favorite-status').textContent = 'Select at least one favorite artist first.'; return; }
+      try {
+        const data = await request('/artists/recommendations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({artist_ids:[...artistFavorites.keys()]})});
+        render(byId('favorite-results'), data.recommendations); byId('favorite-status').textContent = 'Personalized artist recommendations';
+      } catch (error) { byId('favorite-status').textContent = error.message; }
     };
     request('/listeners').then(users => {
       users.forEach(id => { const option = document.createElement('option'); option.value = id; option.textContent = 'Listener ' + id; byId('listener').append(option); });
