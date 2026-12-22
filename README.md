@@ -12,6 +12,7 @@ An end-to-end music discovery application with two modes: similar songs based on
 ```bash
 pip install -r requirements.txt
 python train.py --epochs 12
+python experiment_knn.py
 uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
@@ -30,6 +31,7 @@ Use Last.fm listening records as implicit positive feedback. Compare three model
 1. Popularity: count training listeners per artist.
 2. Matrix factorization: learn 64-dimensional user and item embeddings with Bayesian Personalized Ranking loss, `-log sigmoid(score_positive - score_negative)`; sample negatives outside each user's training interactions.
 3. Two-tower model: add a small MLP after each user/item embedding, and use the same inner-product objective.
+4. User KNN: compute listener cosine similarity from binary interactions or log-transformed play counts. Each candidate gets a weighted vote from nearby listeners who heard the artist. Optionally divide by artist popularity raised to a small exponent to reduce popularity dominance. Compare 20, 50 and 100 neighbors and three popularity exponents using validation NDCG@20.
 
 The dataset contains aggregate listening counts without interaction timestamps. Users with at least three distinct artists are eligible; randomly hold out two artists per user, one for validation and one for test. Construct the candidate catalog from training artists only. Select each checkpoint and the deployment model by validation NDCG@20. Test ranking excludes training and validation positives; unseen held-out artists are explicitly excluded and reported. All methods use the same candidate catalog and evaluated users; tie order is deterministic. No online engagement improvement is inferred.
 
@@ -40,10 +42,11 @@ Seed 42; 1,883 eligible users, 17,182 training-catalog artists, 89,058 training 
 | Model | Recall@10 | NDCG@10 | Recall@20 | NDCG@20 |
 |---|---:|---:|---:|---:|
 | Popularity | 8.63% | 4.53% | 12.52% | 5.51% |
-| Matrix factorization | **17.91%** | **10.77%** | **24.75%** | **12.50%** |
+| Matrix factorization | 17.91% | 10.77% | 24.75% | 12.50% |
 | Two-tower | 10.19% | 5.65% | 14.80% | 6.81% |
+| Weighted user KNN | **22.17%** | **13.00%** | **29.96%** | **14.97%** |
 
-Matrix factorization won validation NDCG@20 (12.33%) and is served. The extra neural layers did not improve this sparse dataset under the chosen training budget. Full per-epoch logs and evaluation results are in `results.json`. The song recommendation mode does not have listening-history ground truth and is not included in this comparison. The two datasets use different item granularity (tracks vs artists); results apply only to artist recommendation.
+Weighted user KNN with 50 neighbors, log-transformed counts and inverse popularity exponent 0.25 won validation NDCG@20 (15.81%, versus 12.33% for matrix factorization). It is served when matching artifacts are available; otherwise the application serves the best trained embedding model. The neural layers did not improve performance under the chosen training budget. Both stages used validation for model selection; the earlier test metrics were already known, so the follow-up test result should be regarded as a comparison on the same benchmark, not independent confirmation. Full results are in `results.json` and `knn_results.json`. The song recommendation mode does not have listening-history ground truth and is not included in this comparison. The datasets use different item granularity (tracks vs artists); results apply only to artist recommendation.
 
 ## API and interface
 
@@ -60,9 +63,12 @@ The browser interface includes song search, favorite selection, recommendations,
 - `content-based-music-recommendation-system.ipynb`: original exploratory notebook.
 - `recommender.py`: sparse content feature index and search/recommendation logic.
 - `train.py`: data split, models, training and ranking evaluation.
+- `data.py`: data loading, fixed split and shared ranking metrics.
+- `experiment_knn.py`: weighted user-neighborhood experiments and artifacts.
 - `api.py`: FastAPI and model serving.
 - `index.html`: browser frontend.
 - `results.json`: measured experimental results.
+- `knn_results.json`: complete KNN validation search and selected-model test results.
 
 ## Limitations and future work
 

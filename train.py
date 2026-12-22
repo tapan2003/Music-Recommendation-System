@@ -1,42 +1,12 @@
 import argparse
-import csv
-import io
 import json
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
-
-
-def load_data(archive):
-    with zipfile.ZipFile(archive) as data:
-        interactions = list(csv.DictReader(io.StringIO(data.read("user_artists.dat").decode("utf-8")), delimiter="\t"))
-        artists = list(csv.DictReader(io.StringIO(data.read("artists.dat").decode("utf-8", errors="replace")), delimiter="\t"))
-    histories = {}
-    for row in interactions:
-        histories.setdefault(int(row["userID"]), set()).add(int(row["artistID"]))
-    names = {int(row["id"]): row["name"] for row in artists}
-    return histories, names
-
-
-def split_data(histories, seed):
-    rng = np.random.default_rng(seed)
-    users = sorted(user for user, items in histories.items() if len(items) >= 3)
-    train, validation, test = [], [], []
-    for user in users:
-        items = rng.permutation(sorted(histories[user])).tolist()
-        train.append(items[:-2])
-        validation.append(items[-2])
-        test.append(items[-1])
-    catalog = sorted({item for items in train for item in items})
-    lookup = {item: index for index, item in enumerate(catalog)}
-    train = [set(lookup[item] for item in items) for items in train]
-    validation = np.array([lookup.get(item, -1) for item in validation])
-    test = np.array([lookup.get(item, -1) for item in test])
-    return users, catalog, train, validation, test
+from data import load_data, split_data, ranking_metrics
 
 
 class RetrievalModel(nn.Module):
@@ -74,13 +44,7 @@ def evaluate(user_vectors, item_vectors, train, targets, previous=None, populari
             target_score = row[target]
             rank = 1 + np.count_nonzero(row > target_score) + np.count_nonzero(row[:target] == target_score)
             ranks.append(rank)
-    ranks = np.array(ranks)
-    result = {"evaluated_users": len(ranks), "cold_targets_excluded": len(train) - len(ranks)}
-    for k in (10, 20):
-        result[f"recall@{k}"] = float(np.mean(ranks <= k))
-        result[f"ndcg@{k}"] = float(np.mean(np.where(ranks <= k, 1 / np.log2(ranks + 1), 0)))
-    result["mrr"] = float(np.mean(1 / ranks))
-    return result
+    return ranking_metrics(ranks, len(train))
 
 
 def train_model(train, validation, catalog_size, neural, seed, epochs):
@@ -124,7 +88,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    histories, names = load_data(args.data)
+    histories, names, _ = load_data(args.data)
     users, catalog, train, validation, test = split_data(histories, args.seed)
     counts = np.bincount([i for items in train for i in items], minlength=len(catalog)).astype(float)
     results = {"seed": args.seed, "epochs": args.epochs, "split": "random per-user held-out validation/test; listening timestamps unavailable", "users": len(users), "artists": len(catalog), "training_interactions": sum(map(len, train)), "models": {}}

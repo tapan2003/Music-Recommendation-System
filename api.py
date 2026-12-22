@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import csr_matrix
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -17,6 +18,18 @@ artifact_path = ROOT / "artifacts"
 catalog = json.loads((artifact_path / "catalog.json").read_text(encoding="utf-8")) if (artifact_path / "catalog.json").exists() else None
 embeddings = dict(np.load(artifact_path / "embeddings.npz")) if catalog is not None else None
 user_indices = {user: i for i, user in enumerate(catalog["user_ids"])} if catalog is not None else {}
+artist_model = catalog["model"] if catalog is not None else None
+knn = None
+knn_interactions = None
+if catalog is not None and (artifact_path / "knn" / "model.npz").exists():
+    candidate = dict(np.load(artifact_path / "knn" / "model.npz"))
+    candidate_metrics = json.loads((artifact_path / "knn" / "metrics.json").read_text(encoding="utf-8"))
+    baseline_metrics = json.loads((artifact_path / "metrics.json").read_text(encoding="utf-8"))
+    same_catalog = np.array_equal(candidate["user_ids"], catalog["user_ids"]) and np.array_equal(candidate["artist_ids"], [artist["id"] for artist in catalog["artists"]])
+    if same_catalog and candidate_metrics["seed"] == baseline_metrics["seed"] and candidate_metrics["selected"]["validation"]["ndcg@20"] > baseline_metrics["models"][artist_model]["validation"]["ndcg@20"]:
+        knn = candidate
+        knn_interactions = csr_matrix((knn["data"], knn["indices"], knn["indptr"]), shape=tuple(knn["shape"]))
+        artist_model = "weighted_user_knn"
 
 
 class Favorites(BaseModel):
@@ -26,7 +39,7 @@ class Favorites(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ready", "tracks": len(model.tracks), "artist_model": catalog["model"] if catalog is not None else None}
+    return {"status": "ready", "tracks": len(model.tracks), "artist_model": artist_model}
 
 
 @app.get("/", include_in_schema=False)
@@ -59,7 +72,12 @@ def recommend_artists(user_id: int, limit: int = Query(default=10, ge=1, le=50))
     if catalog is None:
         raise HTTPException(status_code=503, detail="Train the artist model first")
     index = user_indices.get(user_id)
-    if index is None or "users" not in embeddings:
+    if index is None:
+        scores = embeddings["popularity"].copy()
+    elif knn is not None:
+        scores = np.asarray(knn_interactions[knn["neighbors"][index]].T @ knn["weights"][index]).ravel()
+        scores *= knn["penalty"]
+    elif "users" not in embeddings:
         scores = embeddings["popularity"].copy()
     else:
         scores = embeddings["users"][index] @ embeddings["items"].T
@@ -67,7 +85,7 @@ def recommend_artists(user_id: int, limit: int = Query(default=10, ge=1, le=50))
     scores[known] = -np.inf
     top = np.argsort(-scores, kind="stable")[:limit]
     return {
-        "model": catalog["model"] if index is not None else "popularity",
+        "model": artist_model if index is not None else "popularity",
         "known_artists": [catalog["artists"][i] for i in known],
         "recommendations": [catalog["artists"][i] for i in top if np.isfinite(scores[i])],
     }
